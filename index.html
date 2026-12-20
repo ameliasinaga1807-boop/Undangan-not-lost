@@ -1,0 +1,841 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NOT LOST — Christmas Celebration</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=Syne:wght@600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #16070c;
+      --bg-2: #280b14;
+      --surface: rgba(44, 13, 23, 0.78);
+      --card-bg: #fbf5ee;
+      --card-ink: #1f0a11;
+      --ink: #f8efe6;
+      --muted: #dec8b8;
+      --accent: #e5be6b;
+      --accent-2: #f5df9f;
+      --border: rgba(229, 190, 107, 0.28);
+      --radius: 28px;
+      --card-pad: 32px;
+      --font-display: 'Playfair Display', Georgia, serif;
+      --font-body: 'Plus Jakarta Sans', system-ui, sans-serif;
+    }
+
+    body[data-theme="midnight"] {
+      --bg: #0b111e;
+      --bg-2: #14213b;
+      --surface: rgba(18, 30, 54, 0.82);
+      --accent: #e6c677;
+      --accent-2: #f7e6b5;
+      --border: rgba(230, 198, 119, 0.28);
+    }
+
+    body[data-theme="pine"] {
+      --bg: #0a1914;
+      --bg-2: #132c23;
+      --surface: rgba(17, 42, 33, 0.82);
+      --accent: #dfb967;
+      --accent-2: #f4dfab;
+      --border: rgba(223, 185, 103, 0.28);
+    }
+
+    body[data-font="youth"] {
+      --font-display: 'Syne', sans-serif;
+      --font-body: 'Space Grotesk', sans-serif;
+    }
+
+    body[data-font="editorial-alt"] {
+      --font-display: 'Instrument Serif', Georgia, serif;
+      --font-body: 'Plus Jakarta Sans', sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background: radial-gradient(circle at 50% 0%, var(--bg-2), var(--bg) 72%);
+      color: var(--ink);
+      font-family: var(--font-body);
+      overflow-x: hidden;
+    }
+
+    #particles {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .vignette {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 2;
+      background: radial-gradient(circle at center, transparent 48%, rgba(0, 0, 0, 0.55) 100%);
+    }
+
+    /* Envelope Overlay */
+    #envelope-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 30;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 22px;
+      padding: 24px;
+      background: radial-gradient(circle at 50% 35%, rgba(69, 16, 32, 0.94), rgba(13, 4, 8, 0.98));
+      transition: opacity 0.65s ease, transform 0.65s ease;
+    }
+    #envelope-overlay.is-open {
+      opacity: 0;
+      transform: scale(1.05);
+      pointer-events: none;
+    }
+    #envelope-overlay.is-hidden {
+      display: none;
+    }
+
+    .envelope-box {
+      position: relative;
+      width: min(360px, 88vw);
+      aspect-ratio: 4 / 3;
+      border-radius: 18px;
+      background: linear-gradient(155deg, #5d1226, #320713 75%);
+      border: 1px solid rgba(229, 190, 107, 0.45);
+      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.65);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .envelope-box::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      clip-path: polygon(0 0, 50% 56%, 100% 0);
+      background: linear-gradient(180deg, rgba(255, 224, 158, 0.14), rgba(20, 3, 8, 0.45));
+      border-radius: 18px 18px 0 0;
+    }
+    body[data-envelope="minimal"] .envelope-box {
+      background: linear-gradient(160deg, #241319, #14090d);
+      border-style: dashed;
+    }
+
+    .wax-seal {
+      position: relative;
+      z-index: 2;
+      width: 82px;
+      height: 82px;
+      border-radius: 999px;
+      background: radial-gradient(circle at 30% 30%, var(--accent-2), var(--accent) 58%, #9b7324);
+      color: #240910;
+      border: 2px solid rgba(255, 245, 214, 0.65);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-display);
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      transition: transform 0.25s ease;
+    }
+    .envelope-box:hover .wax-seal {
+      transform: scale(1.06);
+    }
+    .wax-seal span {
+      font-size: 11px;
+      font-family: var(--font-body);
+      text-transform: uppercase;
+      letter-spacing: 0.18em;
+      margin-top: 2px;
+    }
+
+    /* Main Invitation */
+    .page {
+      position: relative;
+      z-index: 10;
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 40px 18px 118px;
+    }
+
+    .card {
+      background: var(--card-bg);
+      color: var(--card-ink);
+      border-radius: var(--radius);
+      padding: var(--card-pad);
+      box-shadow: 0 30px 90px rgba(0, 0, 0, 0.55);
+      border: 1px solid rgba(229, 190, 107, 0.42);
+    }
+
+    .kicker {
+      text-align: center;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.24em;
+      text-transform: uppercase;
+      color: #7d253b;
+      margin-bottom: 12px;
+    }
+
+    h1 {
+      margin: 0;
+      text-align: center;
+      font-family: var(--font-display);
+      font-size: clamp(2.6rem, 8vw, 4.4rem);
+      line-height: 0.98;
+      letter-spacing: 0.03em;
+      color: #2b0914;
+    }
+
+    .subtitle {
+      text-align: center;
+      margin: 10px 0 0;
+      font-size: 13px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: #6f555d;
+    }
+
+    .divider {
+      height: 1px;
+      margin: 26px 0;
+      background: linear-gradient(90deg, transparent, rgba(125, 37, 59, 0.35), transparent);
+    }
+
+    .scripture {
+      background: rgba(43, 9, 20, 0.05);
+      border-left: 3px solid #7d253b;
+      padding: 16px 18px;
+      border-radius: 0 14px 14px 0;
+      margin-bottom: 24px;
+    }
+    .scripture .ref {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.2em;
+      color: #7d253b;
+      text-transform: uppercase;
+    }
+    .scripture p {
+      margin: 6px 0 0;
+      font-family: var(--font-display);
+      font-style: italic;
+      font-size: 1.15rem;
+      line-height: 1.5;
+    }
+
+    .greeting {
+      font-family: var(--font-display);
+      font-size: 1.45rem;
+      margin: 0 0 8px;
+      color: #2b0914;
+    }
+    .body-copy {
+      margin: 0 0 24px;
+      line-height: 1.75;
+      color: #3f2930;
+    }
+
+    .countdown {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin: 22px 0;
+    }
+    .cd-box {
+      background: #240811;
+      color: var(--accent-2);
+      border-radius: 16px;
+      padding: 14px 8px;
+      text-align: center;
+    }
+    .cd-num {
+      display: block;
+      font-family: var(--font-display);
+      font-size: 1.75rem;
+      font-weight: 700;
+    }
+    .cd-lbl {
+      font-size: 10px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .details {
+      display: grid;
+      gap: 14px;
+      margin: 24px 0;
+      padding: 20px;
+      border-radius: 18px;
+      background: #f3e7da;
+    }
+    .detail-label {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: #7d253b;
+    }
+    .detail-val {
+      margin-top: 4px;
+      font-weight: 600;
+      color: #240811;
+      line-height: 1.55;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 20px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 18px;
+      border-radius: 999px;
+      border: 1px solid #2b0914;
+      background: #2b0914;
+      color: #fff6ea;
+      font-weight: 600;
+      font-size: 13px;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    .btn.secondary {
+      background: transparent;
+      color: #2b0914;
+    }
+
+    .closing {
+      margin-top: 26px;
+      text-align: center;
+      font-family: var(--font-display);
+      font-style: italic;
+      font-size: 1.2rem;
+      color: #3f2930;
+    }
+    .footer-credit {
+      margin-top: 10px;
+      text-align: center;
+      font-size: 11px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: #7d6169;
+    }
+
+    /* Floating Dock */
+    .dock {
+      position: fixed;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 25;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: var(--surface);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+    }
+    .dock button {
+      border: 0;
+      background: transparent;
+      color: var(--ink);
+      padding: 8px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .dock button.primary {
+      background: var(--accent);
+      color: #21070f;
+    }
+
+    /* Edit Drawer */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      background: rgba(0, 0, 0, 0.65);
+      display: none;
+      justify-content: flex-end;
+    }
+    .drawer-backdrop.open { display: flex; }
+    .drawer {
+      width: min(440px, 100vw);
+      height: 100%;
+      overflow-y: auto;
+      background: #1b0a10;
+      color: var(--ink);
+      padding: 22px;
+      border-left: 1px solid var(--border);
+    }
+    .drawer h2 {
+      margin: 0 0 14px;
+      font-family: var(--font-display);
+    }
+    .field {
+      margin-bottom: 12px;
+    }
+    .field label {
+      display: block;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: var(--accent-2);
+      margin-bottom: 5px;
+    }
+    .field input, .field textarea, .field select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--ink);
+      font-family: inherit;
+    }
+    .drawer-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 14px;
+    }
+    .drawer-actions button {
+      padding: 10px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--accent);
+      color: #21070f;
+      font-weight: 700;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .drawer-actions button.ghost {
+      background: transparent;
+      color: var(--ink);
+    }
+
+    .toast {
+      position: fixed;
+      top: 18px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-20px);
+      z-index: 60;
+      opacity: 0;
+      pointer-events: none;
+      padding: 10px 18px;
+      border-radius: 999px;
+      background: #230912;
+      color: var(--accent-2);
+      border: 1px solid var(--border);
+      font-size: 13px;
+      transition: all 0.3s ease;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body data-theme="burgundy" data-envelope="classic" data-font="editorial">
+  <canvas id="particles"></canvas>
+  <div class="vignette"></div>
+  <div id="toast" class="toast">Tersalin</div>
+
+  <div id="envelope-overlay" role="dialog" aria-label="Buka Undangan">
+    <div id="envelope-box" class="envelope-box">
+      <div class="wax-seal">
+        <div style="font-size:20px;">NL</div>
+        <span id="seal-text">Tap</span>
+      </div>
+    </div>
+    <div style="font-size:12px;letter-spacing:0.2em;text-transform:uppercase;color:var(--accent-2);">
+      Ketuk segel untuk membuka undangan
+    </div>
+  </div>
+
+  <main class="page">
+    <article class="card" id="invitation-card">
+      <div class="kicker" id="v-kicker"></div>
+      <h1 id="v-title"></h1>
+      <p class="subtitle" id="v-subtitle"></p>
+
+      <div class="divider"></div>
+
+      <section class="scripture">
+        <div class="ref" id="v-reference"></div>
+        <p id="v-verse"></p>
+      </section>
+
+      <h2 class="greeting" id="v-greeting"></h2>
+      <p class="body-copy" id="v-bodyCopy"></p>
+
+      <div class="countdown" aria-label="Hitung mundur">
+        <div class="cd-box"><span class="cd-num" id="cd-days">00</span><span class="cd-lbl">Hari</span></div>
+        <div class="cd-box"><span class="cd-num" id="cd-hours">00</span><span class="cd-lbl">Jam</span></div>
+        <div class="cd-box"><span class="cd-num" id="cd-mins">00</span><span class="cd-lbl">Menit</span></div>
+        <div class="cd-box"><span class="cd-num" id="cd-secs">00</span><span class="cd-lbl">Detik</span></div>
+      </div>
+
+      <div class="details">
+        <div>
+          <div class="detail-label">Tanggal & Waktu</div>
+          <div class="detail-val" id="v-datetime"></div>
+        </div>
+        <div>
+          <div class="detail-label">Lokasi</div>
+          <div class="detail-val"><strong id="v-venue"></strong><br /><span id="v-address"></span></div>
+        </div>
+        <div>
+          <div class="detail-label">Catatan</div>
+          <div class="detail-val" id="v-note"></div>
+        </div>
+      </div>
+
+      <div class="actions">
+        <a id="v-maps" class="btn" target="_blank" rel="noopener">Buka Google Maps</a>
+        <button id="btn-ics" class="btn secondary" type="button">Simpan ke Kalender (.ics)</button>
+      </div>
+
+      <p class="closing" id="v-closing"></p>
+      <div class="footer-credit" id="v-footerCredit"></div>
+    </article>
+  </main>
+
+  <nav class="dock" aria-label="Kontrol Undangan">
+    <button id="btn-audio" type="button">Putar Musik</button>
+    <button id="btn-share" type="button">Bagikan</button>
+    <button id="btn-edit" class="primary" type="button">Edit</button>
+  </nav>
+
+  <div id="drawer-backdrop" class="drawer-backdrop">
+    <aside class="drawer" role="dialog" aria-label="Edit Undangan">
+      <h2>Edit Undangan</h2>
+      <div class="field"><label>Kicker</label><input id="e-kicker" /></div>
+      <div class="field"><label>Judul</label><input id="e-title" /></div>
+      <div class="field"><label>Subjudul</label><input id="e-subtitle" /></div>
+      <div class="field"><label>Referensi Ayat</label><input id="e-reference" /></div>
+      <div class="field"><label>Ayat</label><textarea id="e-verse" rows="2"></textarea></div>
+      <div class="field"><label>Sapaan</label><input id="e-greeting" /></div>
+      <div class="field"><label>Isi Undangan</label><textarea id="e-bodyCopy" rows="3"></textarea></div>
+      <div class="field"><label>Tanggal & Waktu</label><input id="e-dateTimeLocal" type="datetime-local" /></div>
+      <div class="field"><label>Tempat</label><input id="e-venue" /></div>
+      <div class="field"><label>Alamat</label><textarea id="e-address" rows="2"></textarea></div>
+      <div class="field"><label>Link Maps</label><input id="e-mapsUrl" /></div>
+      <div class="field"><label>Catatan</label><input id="e-note" /></div>
+      <div class="field"><label>Penutup</label><input id="e-closing" /></div>
+      <div class="field"><label>Footer</label><input id="e-footerCredit" /></div>
+      <div class="field"><label>Custom Audio URL</label><input id="e-customAudioUrl" /></div>
+      <div class="field">
+        <label>Tema</label>
+        <select id="e-theme">
+          <option value="burgundy">Burgundy</option>
+          <option value="midnight">Midnight</option>
+          <option value="pine">Pine</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Font</label>
+        <select id="e-fontPair">
+          <option value="editorial">Editorial</option>
+          <option value="editorial-alt">Instrument Serif</option>
+          <option value="youth">Youth (Syne / Space Grotesk)</option>
+        </select>
+      </div>
+      <div class="drawer-actions">
+        <button id="btn-save-edit" type="button">Terapkan</button>
+        <button id="btn-download-html" class="ghost" type="button">Unduh HTML</button>
+        <button id="btn-close-edit" class="ghost" type="button">Tutup</button>
+      </div>
+    </aside>
+  </div>
+
+  <audio id="bg-audio" loop preload="none"></audio>
+
+  <script>
+    const DEFAULT_STATE = {
+  "kicker": "CHRISTMAS CELEBRATION • LUKE 19:10",
+  "title": "NOT LOST",
+  "subtitle": "Christmas Celebration",
+  "reference": "LUKAS 19:10",
+  "verse": "\"Sebab Anak Manusia datang untuk mencari dan menyelamatkan yang hilang.\"",
+  "greeting": "Dear friends ",
+  "bodyCopy": "Come as you are, bring a friend. Let's celebrate Christmas together!",
+  "sealText": "Tap",
+  "dateTimeLocal": "2026-12-26T16:30",
+  "venue": "GPDI Sumedang",
+  "address": "Jl. Mayor Abdurahman No.102, Kotakaler, Kec. Sumedang Utara, Kabupaten Sumedang, Jawa Barat 45621",
+  "mapsUrl": "https://maps.app.goo.gl/BLcdnjYXMkHtvqoTA?g_st=ac",
+  "note": "Open Gate 16.30, See u guys!",
+  "closing": "May your season be bright, warm & unshakeable.",
+  "footerCredit": "NOT LOST Christmas Collective",
+  "theme": "burgundy",
+  "envelopeStyle": "classic",
+  "fontPair": "editorial",
+  "cardRadius": "28px",
+  "cardDensity": "32px",
+  "particlesEnabled": true,
+  "particleTensity": 110,
+  "customAudioUrl": "https://www.image2url.com/r2/default/audio/1797775763272-8b68a332-4bc3-4182-916e-05d17eb3cc10.mp3"
+};
+
+    function encodeState(obj) {
+      const bytes = new TextEncoder().encode(JSON.stringify(obj));
+      let bin = "";
+      bytes.forEach(b => bin += String.fromCharCode(b));
+      return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+    }
+
+    function decodeState(str) {
+      try {
+        const b64 = str.replace(/-/g, "+").replace(/_/g, "/");
+        const bin = atob(b64);
+        const bytes = Uint8Array.from(bin, c => c.charCodeAt(0));
+        return JSON.parse(new TextDecoder().decode(bytes));
+      } catch {
+        return null;
+      }
+    }
+
+    function loadState() {
+      const hash = window.location.hash || "";
+      const match = hash.match(/inv=([^&]+)/);
+      if (match) {
+        const parsed = decodeState(match[1]);
+        if (parsed) return { ...DEFAULT_STATE, ...parsed };
+      }
+      try {
+        const saved = localStorage.getItem("not_lost_inv_state");
+        if (saved) return { ...DEFAULT_STATE, ...JSON.parse(saved) };
+      } catch {}
+      return { ...DEFAULT_STATE };
+    }
+
+    let state = loadState();
+    const audioEl = document.getElementById("bg-audio");
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      setTimeout(() => t.classList.remove("show"), 2200);
+    }
+
+    function render() {
+      document.body.dataset.theme = state.theme || "burgundy";
+      document.body.dataset.envelope = state.envelopeStyle || "classic";
+      document.body.dataset.font = state.fontPair || "editorial";
+      document.getElementById("invitation-card").style.borderRadius = state.cardRadius || "28px";
+      document.getElementById("invitation-card").style.padding = state.cardDensity || "32px";
+
+      const map = {
+        "v-kicker": state.kicker,
+        "v-title": state.title,
+        "v-subtitle": state.subtitle,
+        "v-reference": state.reference,
+        "v-verse": String(state.verse || "").replace(/^"|"$/g, ""),
+        "v-greeting": state.greeting,
+        "v-bodyCopy": state.bodyCopy,
+        "v-venue": state.venue,
+        "v-address": state.address,
+        "v-note": state.note,
+        "v-closing": state.closing,
+        "v-footerCredit": state.footerCredit,
+        "seal-text": state.sealText || "Tap"
+      };
+      Object.entries(map).forEach(([id, val]) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = val || "";
+      });
+
+      const dt = state.dateTimeLocal ? new Date(state.dateTimeLocal) : null;
+      document.getElementById("v-datetime").textContent = dt && !isNaN(dt)
+        ? dt.toLocaleString("id-ID", { dateStyle: "full", timeStyle: "short" }) + " WIB"
+        : (state.dateTimeLocal || "");
+
+      const mapsLink = document.getElementById("v-maps");
+      mapsLink.href = state.mapsUrl || "#";
+
+      if (state.customAudioUrl && audioEl.src !== state.customAudioUrl) {
+        audioEl.src = state.customAudioUrl;
+      }
+    }
+
+    function updateCountdown() {
+      const target = new Date(state.dateTimeLocal || "2026-12-26T16:30:00").getTime();
+      const diff = Math.max(0, target - Date.now());
+      const d = Math.floor(diff / 86400000);
+      const h = Math.floor((diff % 86400000) / 3600000);
+      const m = Math.floor((diff % 3600000) / 60000);
+      const s = Math.floor((diff % 60000) / 1000);
+      document.getElementById("cd-days").textContent = String(d).padStart(2, "0");
+      document.getElementById("cd-hours").textContent = String(h).padStart(2, "0");
+      document.getElementById("cd-mins").textContent = String(m).padStart(2, "0");
+      document.getElementById("cd-secs").textContent = String(s).padStart(2, "0");
+    }
+
+    // Envelope
+    const overlay = document.getElementById("envelope-overlay");
+    document.getElementById("envelope-box").addEventListener("click", async () => {
+      overlay.classList.add("is-open");
+      setTimeout(() => overlay.classList.add("is-hidden"), 680);
+      if (state.customAudioUrl) {
+        try {
+          audioEl.src = state.customAudioUrl;
+          await audioEl.play();
+          document.getElementById("btn-audio").textContent = "Jeda Musik";
+        } catch {}
+      }
+    });
+
+    // Audio button
+    document.getElementById("btn-audio").addEventListener("click", async () => {
+      if (!state.customAudioUrl) {
+        showToast("Belum ada Custom Audio URL");
+        return;
+      }
+      if (audioEl.paused) {
+        try {
+          audioEl.src = state.customAudioUrl;
+          await audioEl.play();
+          document.getElementById("btn-audio").textContent = "Jeda Musik";
+        } catch {
+          showToast("Audio gagal diputar di browser ini");
+        }
+      } else {
+        audioEl.pause();
+        document.getElementById("btn-audio").textContent = "Putar Musik";
+      }
+    });
+
+    // Share button (uses clean origin+pathname without blob:)
+    document.getElementById("btn-share").addEventListener("click", async () => {
+      const base = window.location.protocol === "blob:"
+        ? window.location.href.replace(/^blob:/, "").split("#")[0]
+        : (window.location.origin + window.location.pathname);
+      const shareUrl = `${base}#inv=${encodeState(state)}`;
+      try {
+        await navigator.clipboard.writeText(shareUrl);
+        showToast("Link undangan tersalin");
+      } catch {
+        prompt("Salin link undangan:", shareUrl);
+      }
+    });
+
+    // ICS download
+    document.getElementById("btn-ics").addEventListener("click", () => {
+      const dt = new Date(state.dateTimeLocal || "2026-12-26T16:30:00");
+      const fmt = d => d.toISOString().replace(/[-:]/g, "").split(".")[0] + "Z";
+      const end = new Date(dt.getTime() + 2 * 3600000);
+      const ics = [
+        "BEGIN:VCALENDAR",
+        "VERSION:2.0",
+        "BEGIN:VEVENT",
+        `SUMMARY:${state.title} - ${state.subtitle}`,
+        `DTSTART:${fmt(dt)}`,
+        `DTEND:${fmt(end)}`,
+        `LOCATION:${state.venue} - ${state.address}`,
+        `DESCRIPTION:${state.reference}`,
+        "END:VEVENT",
+        "END:VCALENDAR"
+      ].join("\r\n");
+      const blob = new Blob([ics], { type: "text/calendar" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "not-lost-christmas.ics";
+      a.click();
+    });
+
+    // Edit drawer
+    const backdrop = document.getElementById("drawer-backdrop");
+    const fields = [
+      "kicker", "title", "subtitle", "reference", "verse", "greeting", "bodyCopy",
+      "dateTimeLocal", "venue", "address", "mapsUrl", "note", "closing",
+      "footerCredit", "customAudioUrl", "theme", "fontPair"
+    ];
+
+    document.getElementById("btn-edit").addEventListener("click", () => {
+      fields.forEach(k => {
+        const el = document.getElementById("e-" + k);
+        if (el) el.value = state[k] ?? "";
+      });
+      backdrop.classList.add("open");
+    });
+    document.getElementById("btn-close-edit").addEventListener("click", () => backdrop.classList.remove("open"));
+    document.getElementById("btn-save-edit").addEventListener("click", () => {
+      fields.forEach(k => {
+        const el = document.getElementById("e-" + k);
+        if (el) state[k] = el.value;
+      });
+      try { localStorage.setItem("not_lost_inv_state", JSON.stringify(state)); } catch {}
+      render();
+      updateCountdown();
+      backdrop.classList.remove("open");
+      showToast("Perubahan diterapkan");
+    });
+
+    document.getElementById("btn-download-html").addEventListener("click", () => {
+      const blob = new Blob([document.documentElement.outerHTML], { type: "text/html" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "index.html";
+      a.click();
+    });
+
+    // Particles
+    const canvas = document.getElementById("particles");
+    const ctx = canvas.getContext("2d");
+    const dots = Array.from({ length: 48 }, () => ({
+      x: Math.random(),
+      y: Math.random(),
+      r: 0.7 + Math.random() * 1.9,
+      s: 0.0003 + Math.random() * 0.0007,
+      a: 0.25 + Math.random() * 0.65
+    }));
+    function resize() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener("resize", resize);
+    resize();
+    function tick() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      if (state.particlesEnabled !== false) {
+        dots.forEach(p => {
+          p.y += p.s;
+          if (p.y > 1) { p.y = 0; p.x = Math.random(); }
+          ctx.beginPath();
+          ctx.arc(p.x * canvas.width, p.y * canvas.height, p.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(245, 223, 159, ${p.a})`;
+          ctx.fill();
+        });
+      }
+      requestAnimationFrame(tick);
+    }
+    tick();
+
+    render();
+    updateCountdown();
+    setInterval(updateCountdown, 1000);
+  </script>
+</body>
+</html>
